@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: sans-serif; width: 300px; padding: 15px; margin: 0; }
+    h2 { font-size: 16px; color: #333; margin-top: 0; }
+    .stat-row { margin-bottom: 12px; }
+    .label-group { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; }
+    .bar-bg { background: #eee; height: 8px; border-radius: 4px; overflow: hidden; }
+    .bar-fill { background: #4285f4; height: 100%; transition: width 0.3s; }
+    .over-quota { background: #d93025; }
+    #stats-container { max-height: 400px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <h2>Today's Usage</h2>
+  <div id="stats-container">Loading...</div>
+  <script src="popup.js"></script>
+</body>
+</html>

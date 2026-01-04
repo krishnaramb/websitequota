@@ -1,0 +1,16 @@
+#!/bin/bash
+# preinstall: Check for root and stop existing service
+
+# Ensure installer is running as root
+if [ "$(id -u)" -ne 0 ]; then
+    echo "ERROR: WebsiteQuota must be installed as root."
+    exit 1
+fi
+
+# If an old version of the daemon is running, stop it
+if /bin/launchctl list com.websitequota.daemon &>/dev/null; then
+    echo "Stopping existing daemon version..."
+    /bin/launchctl unload -w /Library/LaunchDaemons/com.websitequota.daemon.plist 2>/dev/null
+fi
+
+exit 0

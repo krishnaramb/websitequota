@@ -1,0 +1,45 @@
+#!/bin/bash
+# postinstall: Set permissions and activate service
+
+LOGFILE="/var/log/websitequota-install.log"
+echo "$(date) - Starting Postinstall" >> "$LOGFILE"
+
+# 1. Create necessary directories if they don't exist
+mkdir -p /usr/local/etc
+mkdir -p /var/lib
+mkdir -p /var/log
+
+# 2. Set strict permissions
+# /usr/local/bin/websitequota must be root-owned
+chown root:wheel /usr/local/bin/websitequota
+chmod 755 /usr/local/bin/websitequota
+
+# LaunchDaemon Plist must be root-owned
+chown root:wheel /Library/LaunchDaemons/com.websitequota.daemon.plist
+chmod 644 /Library/LaunchDaemons/com.websitequota.daemon.plist
+
+# Config folder: Admin group can edit (for SSH bonus), but kid (standard user) cannot
+chown root:admin /usr/local/etc
+chmod 775 /usr/local/etc
+
+# Database folder: Private to the daemon
+chown root:wheel /var/lib
+chmod 700 /var/lib
+
+# 3. Handle Initial Configuration
+# If websitequota.json doesn't exist, the installer puts the default one in
+if [ ! -f /usr/local/etc/websitequota.json ]; then
+    echo "$(date) - Initializing default config" >> "$LOGFILE"
+    # Fallback if the pkg payload didn't drop it
+    echo '{"facebook.com": 120, "youtube.com": 300, "twitter.com": 180}' > /usr/local/etc/websitequota.json
+fi
+
+# 4. Load and Kickstart the Daemon
+echo "$(date) - Loading LaunchDaemon" >> "$LOGFILE"
+/bin/launchctl load -w /Library/LaunchDaemons/com.websitequota.daemon.plist
+
+# Force start immediately
+/bin/launchctl start com.websitequota.daemon
+
+echo "$(date) - Postinstall Complete" >> "$LOGFILE"
+exit 0
